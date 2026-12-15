@@ -1,5 +1,4 @@
-
-// Моделька - структура данных которая 
+// Моделька - структура данных которая
 // описывается что сохраняется и или передается в базе данных
 import 'dart:io';
 
@@ -16,13 +15,30 @@ class NoteModel extends Table {
   TextColumn get description => text().nullable()();
 }
 
-@DriftDatabase(tables: [NoteModel])
+class CalculationHistory extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get expression => text()();
+  TextColumn get result => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DriftDatabase(tables: [NoteModel, CalculationHistory])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
   static final AppDatabase instance = AppDatabase();
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(calculationHistory);
+      }
+    },
+  );
 }
 
 // Подключение к хранилищу и определение места и названия хранилища
@@ -33,4 +49,3 @@ LazyDatabase _openConnection() {
     return NativeDatabase.createInBackground(file);
   });
 }
-

@@ -6,7 +6,9 @@ abstract class DataSource {
   String? getPrefsData();
   Future<void> savePrefsData(String data);
   Stream<List<NoteModelData>> watchAllData();
+  Stream<List<CalculationHistoryData>> watchCalculationHistory();
   Future<void> addNote(String title, String desc);
+  Future<void> addCalculation(String expression, String result);
   Future<void> deleteNote(NoteModelData model);
   Future<void> updateNote(NoteModelData model);
 }
@@ -49,4 +51,22 @@ class DataSourceImpl implements DataSource {
   Stream<List<NoteModelData>> watchAllData() => (_db.select(
     _db.noteModel,
   )..orderBy([(t) => OrderingTerm.desc(t.id)])).watch();
+
+  @override
+  Stream<List<CalculationHistoryData>> watchCalculationHistory() =>
+      (_db.select(_db.calculationHistory)..orderBy([
+            (t) => OrderingTerm.desc(t.createdAt),
+            (t) => OrderingTerm.desc(t.id),
+          ]))
+          .watch();
+
+  @override
+  Future<void> addCalculation(String expression, String result) => _db
+      .into(_db.calculationHistory)
+      .insert(
+        CalculationHistoryCompanion.insert(
+          expression: expression,
+          result: result,
+        ),
+      );
 }

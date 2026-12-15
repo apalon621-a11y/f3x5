@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lessons3month/model/note_model.dart';
 import 'package:lessons3month/route/auto_router.dart';
+import 'package:lessons3month/view/calculator/calculator_page.dart';
 import 'package:lessons3month/view/main/cubit/note_cubit.dart';
 import 'package:lessons3month/view/main/cubit/note_state.dart';
 import 'package:lessons3month/view/main/cubit/theme_cubit.dart';
@@ -16,6 +17,8 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
+  int _selectedIndex = 0;
+
   // Функция для перехода на другую страницу
   Future<void> _openNote([NoteModelData? note]) async {
     await context.router.push<void>(DetailRoute(note: note));
@@ -60,14 +63,21 @@ class _MainPageState extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
-    final prefsData = context.read<NoteCubit>().getPrefsData();
     final isDarkMode = context.select<ThemeCubit, bool>(
       (cubit) => cubit.state == ThemeMode.dark,
     );
     return Scaffold(
       appBar: AppBar(
-        title: Text("$prefsData"),
+        title: Text(_selectedIndex == 0 ? 'Заметки' : 'Калькулятор'),
         actions: [
+          if (_selectedIndex == 1)
+            IconButton(
+              tooltip: 'История вычислений',
+              icon: const Icon(Icons.history),
+              onPressed: () {
+                context.router.push<void>(const CalculationHistoryRoute());
+              },
+            ),
           IconButton(
             tooltip: isDarkMode
                 ? 'Включить светлую тему'
@@ -89,41 +99,64 @@ class _MainPageState extends State<MainPage> {
           ),
         ],
       ),
-      body: BlocBuilder<NoteCubit, NoteState>(
-        builder: (context, state) {
-          if (state is NoteLoading) {
-            return Center(child: CircularProgressIndicator());
-          } else if (state is NoteLoaded) {
-            return ListView.builder(
-              itemCount: state.notes.length,
-              itemBuilder: (context, index) {
-                return ListTile(
-                  title: Text(state.notes[index].title),
-                  subtitle: Text(
-                    state.notes[index].description ?? "Нет описания",
-                  ),
-                  onTap: () => _openNote(state.notes[index]),
-                  trailing: IconButton(
-                    tooltip: 'Удалить заметку',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _deleteNote(state.notes[index]),
-                  ),
-                );
-              },
-            );
-          } else if (state is NoteError) {
-            return Center(child: Text("Ошибка: ${state.message}"));
-          } else {
-            return Center(child: Text("Нет данных"));
-          }
-        },
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [_buildNotesList(), const CalculatorPage()],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          _openNote();
-        },
-        child: Icon(Icons.add),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) => setState(() => _selectedIndex = index),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.note_alt_outlined),
+            activeIcon: Icon(Icons.note_alt),
+            label: 'Заметки',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calculate_outlined),
+            activeIcon: Icon(Icons.calculate),
+            label: 'Калькулятор',
+          ),
+        ],
       ),
+      floatingActionButton: _selectedIndex == 0
+          ? FloatingActionButton(
+              onPressed: _openNote,
+              child: const Icon(Icons.add),
+            )
+          : null,
+    );
+  }
+
+  Widget _buildNotesList() {
+    return BlocBuilder<NoteCubit, NoteState>(
+      builder: (context, state) {
+        if (state is NoteLoading) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (state is NoteLoaded) {
+          return ListView.builder(
+            itemCount: state.notes.length,
+            itemBuilder: (context, index) {
+              return ListTile(
+                title: Text(state.notes[index].title),
+                subtitle: Text(
+                  state.notes[index].description ?? 'Нет описания',
+                ),
+                onTap: () => _openNote(state.notes[index]),
+                trailing: IconButton(
+                  tooltip: 'Удалить заметку',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _deleteNote(state.notes[index]),
+                ),
+              );
+            },
+          );
+        } else if (state is NoteError) {
+          return Center(child: Text('Ошибка: ${state.message}'));
+        } else {
+          return const Center(child: Text('Нет данных'));
+        }
+      },
     );
   }
 }

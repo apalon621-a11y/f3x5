@@ -11,6 +11,22 @@
 part of 'auto_router.dart';
 
 /// generated route for
+/// [CalculationHistoryPage]
+class CalculationHistoryRoute extends PageRouteInfo<void> {
+  const CalculationHistoryRoute({List<PageRouteInfo>? children})
+    : super(CalculationHistoryRoute.name, initialChildren: children);
+
+  static const String name = 'CalculationHistoryRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CalculationHistoryPage();
+    },
+  );
+}
+
+/// generated route for
 /// [DetailPage]
 class DetailRoute extends PageRouteInfo<DetailRouteArgs> {
   DetailRoute({Key? key, NoteModelData? note, List<PageRouteInfo>? children})
