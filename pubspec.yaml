@@ -1,0 +1,33 @@
+name: lessons3month
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  auto_route: ^11.2.0
+  drift: ^2.35.4
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.2
+  lottie: ^3.8.2
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.6
+  sqlite3_flutter_libs: ^0.6.0+eol
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  drift_dev: ^2.35.3
+  flutter_lints: ^6.0.0
+  build_runner: ^2.16.1
+  auto_route_generator: ^10.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/
